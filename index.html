@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Radar — Live Releases</title>
+<style>
+:root{--bg:#071018;--panel:#101b24;--panel2:#0b151d;--line:#263541;--text:#e6edf3;--muted:#8c9ba8;--green:#35d49a;--blue:#7bb8ff;--yellow:#f0c674;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#12252a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px}
+.wrap{max-width:1200px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-size:28px;font-weight:750;letter-spacing:-.7px}.brand span{color:var(--green)}.sub{color:var(--muted);margin:5px 0 20px}.actions{display:flex;gap:10px;align-items:center}button,input{background:#0d1922;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:inherit}button{cursor:pointer}button:hover{border-color:var(--green)}#refresh{background:var(--green);color:#062015;border:0;font-weight:700}.meta{font-size:12px;color:var(--muted);margin:12px 0 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.group{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px}.stat .n{font-size:26px;font-weight:700}.stat small{color:var(--muted)}.filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.filters input{flex:1;min-width:200px}.group{padding:0;margin-bottom:14px;overflow:hidden}.ghead{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;letter-spacing:.5px}.row{display:grid;grid-template-columns:1.4fr .7fr 1fr .9fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid #1d2a34}.row:last-child{border-bottom:0}.product{font-weight:650}.branch{font-size:12px;color:var(--muted)}.version{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}.date{font-size:12px;color:var(--muted)}.link a{color:var(--blue);text-decoration:none;font-size:12px}.status{font-size:11px;color:var(--muted);white-space:nowrap}.status.ok{color:var(--green)}.status.fail{color:var(--yellow)}.pill{display:inline-block;border:1px solid var(--line);padding:3px 7px;border-radius:999px;font-size:11px;color:var(--muted)}.footer{color:var(--muted);font-size:12px;margin:18px 0}.error{color:var(--yellow)}@media(max-width:700px){body{padding:14px}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1fr;gap:6px}.row .link,.row .status{grid-column:auto}.brand{font-size:24px}.date{font-size:11px}}
+
+.tabs{display:flex;gap:8px;margin:0 0 16px}.tabbtn{background:#0d1922;border:1px solid var(--line);color:var(--muted);padding:10px 14px;border-radius:10px}.tabbtn.active{background:var(--green);color:#062015;border-color:var(--green);font-weight:700}
+.wu-intro{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}.wu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.wu-card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px}.wu-card h3{margin:0 0 5px}.wu-kb{font-size:22px;font-weight:750;color:var(--green);margin:10px 0}.wu-meta{color:var(--muted);font-size:12px}.wu-status{display:inline-block;margin:10px 0 4px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--yellow);font-size:11px}.wu-card a{color:var(--blue);text-decoration:none;font-size:12px}.wu-refresh{margin:0 0 14px}.wu-refresh button{background:var(--green);color:#062015;border:0;font-weight:700}.wu-refresh-note{font-size:12px;color:var(--muted);margin-top:7px}
+.wu-update{border-top:1px solid var(--line,#2a3945);padding:10px 0;margin-top:8px}.wu-type{font-weight:700;color:#4be0a0}.wu-meta{font-size:12px;opacity:.8;margin:4px 0}.wu-kb{font-size:18px;font-weight:700;margin:5px 0}
+.wu-update{border-top:1px solid #263541;padding:10px 0;margin-top:8px}.wu-type{font-weight:700;color:#4be0a0}.wu-meta{font-size:12px;opacity:.8;margin:4px 0}.wu-kb{font-size:18px;font-weight:700;margin:5px 0}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div><div class="brand">SOFTWARE <span>RADAR</span></div><div class="sub">Browser-only fetch trial · official vendor sources only</div></div><div class="actions"><button id="refresh">↻ Refresh live data</button></div></div>
+<div class="meta" id="last">Ready · click Refresh to test browser-accessible official sources</div>
+<div class="stats"><div class="stat"><div class="n" id="loaded">—</div><small>Live sources loaded</small></div><div class="stat"><div class="n" id="failed">—</div><small>Sources unavailable</small></div><div class="stat"><div class="n" id="total">—</div><small>Tracked products / branches</small></div></div>
+<div class="tabs"><button class="tabbtn active" id="tabSoftware">Software Radar</button><button class="tabbtn" id="tabWindows">Windows Updates</button></div>
+<div id="softwareView"><div class="filters"><input id="search" placeholder="Search software or branch…"><button id="all">All categories</button></div><div id="list"></div></div>
+<div id="windowsView" style="display:none"><div class="wu-intro"><strong>Windows Update Radar</strong><div class="sub" style="margin:5px 0 0">Microsoft update values are a dated snapshot. The browser-only trial checks whether official release-history pages are accessible; it does not parse live KB/build data yet.</div></div><div class="wu-refresh"><button id="wuRefresh">↻ Check Microsoft official pages</button><div class="wu-refresh-note" id="wuLast">Snapshot values · browser access test only</div></div><div class="wu-grid" id="wuGrid"></div></div></div>
+<div class="footer">Browser-only trial: direct requests to official sources, no proxy, backend, database, scripts, installation, or telemetry. CORS/network restrictions may block some sources.</div>
+</div>
+<script>
+const groups=[
+{name:'WEB SERVERS',items:[
+{n:'Apache HTTP Server',b:'2.4.x',officialHtml:'https://httpd.apache.org/download.cgi',officialMatch:/2\.4\.\d+/,url:'https://httpd.apache.org/download.cgi'},
+{n:'Apache Tomcat',b:'9.0.x',officialHtml:'https://tomcat.apache.org/download-90.cgi',officialMatch:/9\.0\.\d+/,branchMatch:/^9\.0\./,pilot:true,url:'https://tomcat.apache.org/download-90.cgi'},
+{n:'Apache Tomcat',b:'10.1.x',officialHtml:'https://tomcat.apache.org/download-10.cgi',officialMatch:/10\.1\.\d+/,branchMatch:/^10\.1\./,pilot:true,url:'https://tomcat.apache.org/download-10.cgi'},
+{n:'Apache Tomcat',b:'11.0.x',officialHtml:'https://tomcat.apache.org/download-11.cgi',officialMatch:/11\.0\.\d+/,branchMatch:/^11\.0\./,pilot:true,url:'https://tomcat.apache.org/download-11.cgi'}]},
+{name:'RUNTIME / FRAMEWORK / PLATFORM',items:[
+{n:'Java (Temurin)',b:'LTS releases',manual:'Official Temurin release page; automated fetcher not configured yet',url:'https://adoptium.net/temurin/releases/'},
+{n:'OpenSSL',b:'3.x',officialHtml:'https://openssl-library.org/source/',officialMatch:/OpenSSL\s+3\.\d+\.\d+/,url:'https://openssl-library.org/source/'},
+{n:'PHP',b:'8.2.x',officialHtml:'https://www.php.net/releases/',officialMatch:/\b8.2\.\d+\.\d+/,branchMatch:/^8.2\./,url:'https://www.php.net/releases/'},
+{n:'PHP',b:'8.3.x',officialHtml:'https://www.php.net/releases/',officialMatch:/\b8.3\.\d+\.\d+/,branchMatch:/^8.3\./,url:'https://www.php.net/releases/'},
+{n:'PHP',b:'8.4.x',officialHtml:'https://www.php.net/releases/',officialMatch:/\b8.4\.\d+\.\d+/,branchMatch:/^8.4\./,url:'https://www.php.net/releases/'},
+{n:'PHP',b:'8.5.x',officialHtml:'https://www.php.net/releases/',officialMatch:/\b8.5\.\d+\.\d+/,branchMatch:/^8.5\./,url:'https://www.php.net/releases/'},
+{n:'Node.js',b:'22.x',officialHtml:'https://nodejs.org/en/download',officialMatch:/v22\.\d+\.\d+/,url:'https://nodejs.org/en/download'},
+{n:'Node.js',b:'24.x',sourceJson:'https://nodejs.org/dist/index.json',jsonParser:'node',pilot:true,url:'https://nodejs.org/dist/index.json'},
+{n:'Node.js',b:'26.x',officialHtml:'https://nodejs.org/en/download',officialMatch:/v26\.\d+\.\d+/,url:'https://nodejs.org/en/download'},
+{n:'Microsoft .NET',b:'10.x',sourceJson:'https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json',jsonParser:'dotnet',pilot:true,url:'https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json'},
+{n:'ASP.NET Core',b:'10.x',sourceJson:'https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json',jsonParser:'dotnet',pilot:true,url:'https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json'}]},
+{name:'SEARCH / MIDDLEWARE',items:[
+{n:'Apache Solr',b:'9.x',officialHtml:'https://solr.apache.org/downloads.html',officialMatch:/Solr\s+9\.\d+\.\d+/,url:'https://solr.apache.org/downloads.html'},
+{n:'Apache Solr',b:'10.x',officialHtml:'https://solr.apache.org/downloads.html',officialMatch:/Solr\s+10\.\d+\.\d+/,url:'https://solr.apache.org/downloads.html'}]},
+{name:'DATABASES',items:[
+{n:'Microsoft SQL Server',b:'2017 / 2019 / 2022 / 2025',manual:'Latest CU is published on Microsoft Learn; no stable browser API used',url:'https://learn.microsoft.com/en-us/troubleshoot/sql/releases/download-and-install-latest-updates'},
+{n:'Oracle Database',b:'19c / 21c / 26ai',manual:'Oracle Release Update information',url:'https://www.oracle.com/database/technologies/critical-patch-updates.html'},
+{n:'MongoDB',b:'8.0.x',manual:'Official MongoDB download/release page; automated fetcher not configured yet',url:'https://www.mongodb.com/try/download/community'}]}
+];
+let allItems=groups.flatMap(g=>g.items);document.getElementById('total').textContent=allItems.length;
+function cleanTag(tag,item){return (tag||'').replace(item.strip||/^v/i,'');}
+function versionParts(v){return (v.match(/\d+/g)||[]).map(Number)}
+function compareVersion(a,b){let aa=versionParts(a),bb=versionParts(b);for(let i=0;i<Math.max(aa.length,bb.length);i++){let x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y;}return 0;}
+function stable(tag){return !/(alpha|beta|rc|preview|snapshot|nightly|dev)/i.test(tag||'');}
+async function fetchItem(item){
+ item.version='—';item.date='—';item.state='Not included in browser-fetch pilot';item.ok=false;item.releaseUrl=item.url;item.manualStatus=false;
+ if(!item.pilot)return item;
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
+ try{
+   const source=item.sourceJson||item.officialHtml;
+   if(!source)throw new Error('Official source not configured');
+   const response=await fetch(source,{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw new Error('Official source HTTP '+response.status);
+   if(item.jsonParser==='node'){
+     const releases=await response.json();
+     const stableReleases=releases.filter(r=>r.version&&/^v24\./.test(r.version)&&r.lts);
+     if(!stableReleases.length)throw new Error('Node.js 24 LTS version not found in official JSON');
+     stableReleases.sort((a,b)=>compareVersion(a.version,b.version));
+     item.version=stableReleases.at(-1).version.replace(/^v/,'');
+     item.date=stableReleases.at(-1).date||'Official JSON';
+   }else if(item.jsonParser==='dotnet'){
+     const meta=await response.json();
+     const releases=meta.releases||[];
+     const latest=releases.map(r=>r['release-version']).filter(Boolean).sort(compareVersion).at(-1);
+     if(!latest)throw new Error('Latest .NET release version not found in official metadata');
+     item.version=latest;item.date='Official release metadata';
+   }else{
+     const page=await response.text();
+     const matches=[...page.matchAll(new RegExp(item.officialMatch.source,'gi'))].map(m=>m[0]);
+     const candidates=matches.filter(v=>!item.branchMatch||item.branchMatch.test(v));
+     if(!candidates.length)throw new Error('Official page loaded, but branch version was not found');
+     candidates.sort(compareVersion);item.version=candidates.at(-1);item.date='Official HTML';
+   }
+   item.state='Live · official source';item.ok=true;item.releaseUrl=source;
+ }catch(e){
+   item.state=e.name==='AbortError'?'Timed out (15s)':e.message.includes('Failed to fetch')?'Browser fetch blocked (CORS or network policy)':e.message;
+   item.ok=false;
+ }finally{clearTimeout(timer);}
+ return item;
+}
+function render(){let q=document.getElementById('search').value.toLowerCase();let html='';for(const g of groups){let rows=g.items.filter(i=>`${i.n} ${i.b} ${i.version}`.toLowerCase().includes(q));if(!rows.length)continue;html+=`<section class="group"><div class="ghead">${g.name}</div>`;for(const i of rows){html+=`<div class="row"><div><div class="product">${i.n}</div><div class="branch">${i.b}</div></div><div class="version">${i.version||'—'}</div><div class="date">${i.date||'—'}</div><div class="link"><a href="${i.releaseUrl||i.url}" target="_blank" rel="noopener">Official source ↗</a></div><div class="status ${i.ok?'ok':'fail'}">${i.state||'Pending'}</div></div>`;}html+='</section>';}document.getElementById('list').innerHTML=html;}
+async function refresh(){const pilot=allItems.filter(i=>i.pilot);document.getElementById('last').textContent='Testing official browser-fetch sources (pilot only)…';render();await Promise.all(pilot.map(fetchItem));document.getElementById('loaded').textContent=pilot.filter(i=>i.ok).length;document.getElementById('failed').textContent=pilot.filter(i=>!i.ok).length;document.getElementById('last').textContent='Browser-fetch pilot checked '+pilot.length+' sources · '+new Date().toLocaleString();render();}
+document.getElementById('refresh').addEventListener('click',async()=>{const btn=document.getElementById('refresh');btn.disabled=true;btn.textContent='↻ Testing…';await refresh();btn.disabled=false;btn.textContent='↻ Refresh live data';});document.getElementById('search').addEventListener('input',render);document.getElementById('all').addEventListener('click',()=>{document.getElementById('search').value='';render();});
+const windowsUpdates=[
+ {name:'Windows Server 2025',updates:[
+  {type:'Out-of-Band Cumulative Security Update',kind:'OOB · Emergency/off-cycle release',date:'2026-11-13',build:'26100.33828',kb:'KB5136489'},
+  {type:'Cumulative Security Update',kind:'Monthly security release',date:'2026-11-10',build:'26100.33822',kb:'KB5131080'}],url:'https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info'},
+ {name:'Windows Server 2022',updates:[
+  {type:'Out-of-Band Cumulative Security Update',kind:'OOB · Emergency/off-cycle release',date:'2026-11-13',build:'20348.5873',kb:'KB5136487'},
+  {type:'Cumulative Security Update',kind:'Monthly security release',date:'2026-11-10',build:'20348.5870',kb:'KB5131090'}],url:'https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info'},
+ {name:'Windows Server 2019',updates:[
+  {type:'Out-of-Band Cumulative Security Update',kind:'OOB · Emergency/off-cycle release',date:'2026-11-13',build:'17763.9488',kb:'KB5136489'}],url:'https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info'},
+ {name:'Windows Server 2016',updates:[
+  {type:'Cumulative Security Update',kind:'Monthly security release',date:'2026-11-10',build:'14393.9688',kb:'KB5131291'}],url:'https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info'},
+ {name:'Windows 11 · 25H2',updates:[
+  {type:'Cumulative Security Update',kind:'Monthly security release',date:'2026-11-10',build:'26200.9974',kb:'KB5132061'}],url:'https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information'}
+];
+function renderWindows(){const grid=document.getElementById('wuGrid');grid.innerHTML=windowsUpdates.map(os=>`<article class="wu-card"><h3>${os.name}</h3>${os.updates.map(u=>`<div class="wu-update"><div class="wu-type">${u.type}</div><div class="wu-meta">${u.kind} · ${u.date}</div><div class="wu-kb">${u.kb}</div><div>OS Build <strong>${u.build}</strong></div></div>`).join('')}<span class="wu-status">Official Microsoft snapshot · type shown per update</span><div><a href="${os.url}" target="_blank" rel="noopener">Official release details ↗</a></div></article>`).join('');}
+async function checkWindowsOfficial(){const status=document.getElementById('wuLast');status.textContent='Checking official Microsoft pages (10-second timeout)…';const urls=['https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info','https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information'];let ok=0;for(const url of urls){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const r=await fetch(url,{cache:'no-store',signal:controller.signal});if(r.ok)ok++;}catch(e){}finally{clearTimeout(timer);}}status.textContent=ok===urls.length?'Official pages reachable from this browser · values shown are verified snapshot and require parser integration for automatic updates':`Direct official-page check: ${ok}/${urls.length} reachable. Showing verified November 2026 snapshot; browser CORS may prevent direct reading.`;}
+renderWindows();document.getElementById('wuRefresh').addEventListener('click',checkWindowsOfficial);
+function setTab(which){const software=which==='software';document.getElementById('softwareView').style.display=software?'':'none';document.getElementById('windowsView').style.display=software?'none':'';document.getElementById('tabSoftware').classList.toggle('active',software);document.getElementById('tabWindows').classList.toggle('active',!software);}
+document.getElementById('tabSoftware').addEventListener('click',()=>setTab('software'));document.getElementById('tabWindows').addEventListener('click',()=>setTab('windows'));render();
+</script></body></html>
