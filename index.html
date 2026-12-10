@@ -19,7 +19,7 @@
 <div class="stats"><div class="stat"><div class="n" id="loaded">—</div><small>Live sources loaded</small></div><div class="stat"><div class="n" id="failed">—</div><small>Sources unavailable</small></div><div class="stat"><div class="n" id="total">—</div><small>Tracked products / branches</small></div></div>
 <div class="tabs"><button class="tabbtn active" id="tabSoftware">Software Radar</button><button class="tabbtn" id="tabWindows">Windows Updates</button></div>
 <div id="softwareView"><div class="filters"><input id="search" placeholder="Search software or branch…"><button id="all">All categories</button></div><div id="list"></div></div>
-<div id="windowsView" style="display:none"><div class="wu-intro"><strong>Windows Update Radar</strong><div class="sub" id="wuIntroMessage" style="margin:5px 0 0">Loading Microsoft update history…</div></div><div class="wu-refresh"><button id="wuRefresh">↻ Reload Windows update data</button><div class="wu-refresh-note" id="wuLast">Waiting for the latest cloud-collected Microsoft update data</div></div><div class="wu-grid" id="wuGrid"></div></div></div>
+<div id="windowsView" style="display:none"><div class="wu-intro"><strong>Windows Update Radar</strong><div class="sub" style="margin:5px 0 0">Windows update KB/build collection is not connected yet. This section will show data only after an official Microsoft parser is implemented.</div></div><div class="wu-refresh"><button id="wuRefresh">↻ Reload Windows update data</button><div class="wu-refresh-note" id="wuLast">Waiting for collected Windows update data</div></div><div class="wu-grid" id="wuGrid"></div></div></div>
 <div class="footer">Data is collected by scheduled GitHub Actions from official vendor sources. The dashboard reads the latest published versions.json. A missing value means it has not been reliably collected.</div>
 </div>
 <script>
@@ -56,45 +56,13 @@ function renderSoftware() {
 
 function renderWindows() {
   const grid = document.getElementById('wuGrid');
-  const updates = Array.isArray(radarData?.windowsUpdates) ? radarData.windowsUpdates : [];
-  const sources = Array.isArray(radarData?.windowsSources) ? radarData.windowsSources : [];
-  document.getElementById('wuIntroMessage').textContent = radarData?.windowsStatusMessage || 'No verified Microsoft update records are available.';
-
-  // Keep every configured OS visible, even when its parser is pending or Microsoft
-  // changes the page structure. Never substitute old snapshot values for live data.
-  const cards = updates.length ? updates : sources.map(source => ({
-    name: source.name, sourceUrl: source.url, updates: [],
-    status: 'Not collected',
-    message: 'No verified KB/build records were returned by the collector.'
-  }));
-
-  if (!cards.length) {
-    grid.innerHTML = `<div class="wu-intro"><strong>Windows update data not available yet</strong><div class="wu-meta">${esc(radarData?.windowsStatusMessage || 'The collector has not returned Windows update records.')}</div></div>`;
+  const updates = radarData?.windowsUpdates || [];
+  if (!updates.length) {
+    const sources = radarData?.windowsSources || [];
+    grid.innerHTML = `<div class="wu-intro"><strong>Windows KB/build data not collected yet</strong><div class="wu-meta">${esc(radarData?.windowsStatusMessage || 'No verified Microsoft update records are available.')}</div>${sources.map(source => `<div class="wu-update"><strong>${esc(source.name)}</strong><div><a href="${esc(source.url)}" target="_blank" rel="noopener">Official Microsoft release information ↗</a></div></div>`).join('')}</div>`;
     return;
   }
-
-  grid.innerHTML = cards.map(os => {
-    const records = Array.isArray(os.updates) ? os.updates : [];
-    const recordsHtml = records.length ? records.map(update => {
-      const kb = update.kb || 'KB unavailable';
-      const kbUrl = update.kbUrl || os.sourceUrl || '#';
-      const sourceType = update.sourceType ? `<div class="wu-meta">Microsoft update category: ${esc(update.sourceType)}</div>` : '';
-      return `<div class="wu-update">
-        <div class="wu-type">${esc(update.type || 'Microsoft update')}</div>
-        ${sourceType}
-        <div class="wu-meta">Release date: ${esc(update.date || 'Date unavailable')}</div>
-        <div class="wu-kb">${esc(kb)}</div>
-        <div>OS Build <strong>${esc(update.build || 'Build unavailable')}</strong></div>
-        <div><a href="${esc(kbUrl)}" target="_blank" rel="noopener">Microsoft KB details ↗</a></div>
-      </div>`;
-    }).join('') : `<div class="wu-meta">${esc(os.message || 'No verified KB/build records collected for this operating system yet.')}</div>`;
-    return `<article class="wu-card">
-      <h3>${esc(os.name || 'Windows version')}</h3>
-      ${recordsHtml}
-      <span class="wu-status">${esc(os.status || (records.length ? 'Official Microsoft data collected' : 'Not collected'))}</span>
-      <div><a href="${esc(os.sourceUrl || '#')}" target="_blank" rel="noopener">Official Microsoft release history ↗</a></div>
-    </article>`;
-  }).join('');
+  grid.innerHTML = updates.map(os => `<article class="wu-card"><h3>${esc(os.name)}</h3>${(os.updates || []).map(update => `<div class="wu-update"><div class="wu-type">${esc(update.type)}</div><div class="wu-meta">${esc(update.date || 'Date unavailable')}</div><div class="wu-kb">${esc(update.kb || 'KB unavailable')}</div><div>OS Build <strong>${esc(update.build || 'Build unavailable')}</strong></div></div>`).join('')}<span class="wu-status">${esc(os.status || 'Official data')}</span><div><a href="${esc(os.sourceUrl || '#')}" target="_blank" rel="noopener">Official release details ↗</a></div></article>`).join('');
 }
 
 function updateHeader() {
@@ -106,7 +74,7 @@ function updateHeader() {
   document.getElementById('total').textContent = products.length;
   const stamp = radarData?.generatedAt ? new Date(radarData.generatedAt).toLocaleString() : 'No collection yet';
   document.getElementById('last').textContent = `Last cloud collection: ${stamp} · ${products.length} tracked entries`;
-  document.getElementById('wuLast').textContent = radarData?.windowsStatus === 'collected' ? 'Microsoft update data collected by GitHub Actions' : 'No verified Windows update records collected yet';
+  document.getElementById('wuLast').textContent = radarData?.windowsStatus === 'collected' ? 'Microsoft update data collected' : 'Windows update KB/build parser not yet implemented';
 }
 
 async function loadData() {
