@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Radar — Live Releases</title>
+<style>
+:root{--bg:#071018;--panel:#101b24;--panel2:#0b151d;--line:#263541;--text:#e6edf3;--muted:#8c9ba8;--green:#35d49a;--blue:#7bb8ff;--yellow:#f0c674;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#12252a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px}
+.wrap{max-width:1200px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-size:28px;font-weight:750;letter-spacing:-.7px}.brand span{color:var(--green)}.sub{color:var(--muted);margin:5px 0 20px}.actions{display:flex;gap:10px;align-items:center}button,input{background:#0d1922;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:inherit}button{cursor:pointer}button:hover{border-color:var(--green)}#refresh{background:var(--green);color:#062015;border:0;font-weight:700}.meta{font-size:12px;color:var(--muted);margin:12px 0 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.group{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px}.stat .n{font-size:26px;font-weight:700}.stat small{color:var(--muted)}.filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.filters input{flex:1;min-width:200px}.group{padding:0;margin-bottom:14px;overflow:hidden}.ghead{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;letter-spacing:.5px}.row{display:grid;grid-template-columns:1.4fr .7fr 1fr .9fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid #1d2a34}.row:last-child{border-bottom:0}.product{font-weight:650}.branch{font-size:12px;color:var(--muted)}.version{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}.date{font-size:12px;color:var(--muted)}.link a{color:var(--blue);text-decoration:none;font-size:12px}.status{font-size:11px;color:var(--muted);white-space:nowrap}.status.ok{color:var(--green)}.status.fail{color:var(--yellow)}.pill{display:inline-block;border:1px solid var(--line);padding:3px 7px;border-radius:999px;font-size:11px;color:var(--muted)}.footer{color:var(--muted);font-size:12px;margin:18px 0}.error{color:var(--yellow)}@media(max-width:700px){body{padding:14px}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1fr;gap:6px}.row .link,.row .status{grid-column:auto}.brand{font-size:24px}.date{font-size:11px}}
+
+.tabs{display:flex;gap:8px;margin:0 0 16px}.tabbtn{background:#0d1922;border:1px solid var(--line);color:var(--muted);padding:10px 14px;border-radius:10px}.tabbtn.active{background:var(--green);color:#062015;border-color:var(--green);font-weight:700}
+.wu-intro{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}.wu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.wu-card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px}.wu-card h3{margin:0 0 5px}.wu-kb{font-size:22px;font-weight:750;color:var(--green);margin:10px 0}.wu-meta{color:var(--muted);font-size:12px}.wu-status{display:inline-block;margin:10px 0 4px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--yellow);font-size:11px}.wu-card a{color:var(--blue);text-decoration:none;font-size:12px}.wu-refresh{margin:0 0 14px}.wu-refresh button{background:var(--green);color:#062015;border:0;font-weight:700}.wu-refresh-note{font-size:12px;color:var(--muted);margin-top:7px}
+.wu-update{border-top:1px solid var(--line,#2a3945);padding:10px 0;margin-top:8px}.wu-type{font-weight:700;color:#4be0a0}.wu-meta{font-size:12px;opacity:.8;margin:4px 0}.wu-kb{font-size:18px;font-weight:700;margin:5px 0}
+.wu-update{border-top:1px solid #263541;padding:10px 0;margin-top:8px}.wu-type{font-weight:700;color:#4be0a0}.wu-meta{font-size:12px;opacity:.8;margin:4px 0}.wu-kb{font-size:18px;font-weight:700;margin:5px 0}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div><div class="brand">SOFTWARE <span>RADAR</span></div><div class="sub">Official vendor data · scheduled cloud collection</div></div><div class="actions"><button id="refresh">↻ Reload collected data</button></div></div>
+<div class="meta" id="last">Ready · click Refresh to test browser-accessible official sources</div>
+<div class="stats"><div class="stat"><div class="n" id="loaded">—</div><small>Live sources loaded</small></div><div class="stat"><div class="n" id="failed">—</div><small>Sources unavailable</small></div><div class="stat"><div class="n" id="total">—</div><small>Tracked products / branches</small></div></div>
+<div class="tabs"><button class="tabbtn active" id="tabSoftware">Software Radar</button><button class="tabbtn" id="tabWindows">Windows Updates</button></div>
+<div id="softwareView"><div class="filters"><input id="search" placeholder="Search software or branch…"><button id="all">All categories</button></div><div id="list"></div></div>
+<div id="windowsView" style="display:none"><div class="wu-intro"><strong>Windows Update Radar</strong><div class="sub" style="margin:5px 0 0">Windows update KB/build collection is not connected yet. This section will show data only after an official Microsoft parser is implemented.</div></div><div class="wu-refresh"><button id="wuRefresh">↻ Reload Windows update data</button><div class="wu-refresh-note" id="wuLast">Waiting for collected Windows update data</div></div><div class="wu-grid" id="wuGrid"></div></div></div>
+<div class="footer">Data is collected by scheduled GitHub Actions from official vendor sources. The dashboard reads the latest published versions.json. A missing value means it has not been reliably collected.</div>
+</div>
+<script>
+const DATA_URL = './versions.json';
+let radarData = null;
+let allItems = [];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const groupsOrder = ['WEB SERVERS','RUNTIME / FRAMEWORK / PLATFORM','SEARCH / MIDDLEWARE','DATABASES'];
+
+function renderSoftware() {
+  const query = document.getElementById('search').value.trim().toLowerCase();
+  const filtered = allItems.filter(item => `${item.name} ${item.branch} ${item.version || ''}`.toLowerCase().includes(query));
+  let html = '';
+  for (const groupName of groupsOrder) {
+    const rows = filtered.filter(item => item.group === groupName);
+    if (!rows.length) continue;
+    html += `<section class="group"><div class="ghead">${esc(groupName)}</div>`;
+    for (const item of rows) {
+      const statusClass = item.status === 'live' ? 'ok' : 'fail';
+      const version = item.version ? esc(item.version) : '—';
+      const date = item.releaseDate ? esc(item.releaseDate) : 'Date unavailable';
+      html += `<div class="row">
+        <div><div class="product">${esc(item.name)}</div><div class="branch">${esc(item.branch)}</div></div>
+        <div class="version">${version}</div>
+        <div class="date">${date}</div>
+        <div class="link"><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener">Official source ↗</a></div>
+        <div class="status ${statusClass}" title="${esc(item.statusMessage)}">${esc(item.status === 'live' ? 'Official · collected' : item.status === 'unavailable' ? 'Unavailable' : 'Not collected')}</div>
+      </div>`;
+    }
+    html += '</section>';
+  }
+  document.getElementById('list').innerHTML = html || '<div class="wu-intro">No matching software entries.</div>';
+}
+
+function renderWindows() {
+  const grid = document.getElementById('wuGrid');
+  const updates = radarData?.windowsUpdates || [];
+  if (!updates.length) {
+    const sources = radarData?.windowsSources || [];
+    grid.innerHTML = `<div class="wu-intro"><strong>Windows KB/build data not collected yet</strong><div class="wu-meta">${esc(radarData?.windowsStatusMessage || 'No verified Microsoft update records are available.')}</div>${sources.map(source => `<div class="wu-update"><strong>${esc(source.name)}</strong><div><a href="${esc(source.url)}" target="_blank" rel="noopener">Official Microsoft release information ↗</a></div></div>`).join('')}</div>`;
+    return;
+  }
+  grid.innerHTML = updates.map(os => `<article class="wu-card"><h3>${esc(os.name)}</h3>${(os.updates || []).map(update => `<div class="wu-update"><div class="wu-type">${esc(update.type)}</div><div class="wu-meta">${esc(update.date || 'Date unavailable')}</div><div class="wu-kb">${esc(update.kb || 'KB unavailable')}</div><div>OS Build <strong>${esc(update.build || 'Build unavailable')}</strong></div></div>`).join('')}<span class="wu-status">${esc(os.status || 'Official data')}</span><div><a href="${esc(os.sourceUrl || '#')}" target="_blank" rel="noopener">Official release details ↗</a></div></article>`).join('');
+}
+
+function updateHeader() {
+  const products = radarData?.products || [];
+  const loaded = products.filter(item => item.status === 'live').length;
+  const unavailable = products.filter(item => item.status === 'unavailable').length;
+  document.getElementById('loaded').textContent = loaded;
+  document.getElementById('failed').textContent = unavailable;
+  document.getElementById('total').textContent = products.length;
+  const stamp = radarData?.generatedAt ? new Date(radarData.generatedAt).toLocaleString() : 'No collection yet';
+  document.getElementById('last').textContent = `Last cloud collection: ${stamp} · ${products.length} tracked entries`;
+  document.getElementById('wuLast').textContent = radarData?.windowsStatus === 'collected' ? 'Microsoft update data collected' : 'Windows update KB/build parser not yet implemented';
+}
+
+async function loadData() {
+  const button = document.getElementById('refresh');
+  button.disabled = true;
+  button.textContent = '↻ Loading…';
+  document.getElementById('last').textContent = 'Loading latest collected data…';
+  try {
+    const response = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`versions.json returned HTTP ${response.status}`);
+    radarData = await response.json();
+    allItems = Array.isArray(radarData.products) ? radarData.products : [];
+    updateHeader();
+    renderSoftware();
+    renderWindows();
+  } catch (error) {
+    document.getElementById('last').textContent = `Could not load versions.json: ${error.message}`;
+    document.getElementById('loaded').textContent = '—';
+    document.getElementById('failed').textContent = '—';
+    document.getElementById('total').textContent = '—';
+    document.getElementById('list').innerHTML = '<div class="wu-intro error">Data file unavailable. Check that versions.json exists in the repository root and GitHub Pages has redeployed.</div>';
+  } finally {
+    button.disabled = false;
+    button.textContent = '↻ Reload collected data';
+  }
+}
+
+document.getElementById('refresh').addEventListener('click', loadData);
+document.getElementById('search').addEventListener('input', renderSoftware);
+document.getElementById('all').addEventListener('click', () => { document.getElementById('search').value = ''; renderSoftware(); });
+document.getElementById('wuRefresh').addEventListener('click', loadData);
+function setTab(which) {
+  const software = which === 'software';
+  document.getElementById('softwareView').style.display = software ? '' : 'none';
+  document.getElementById('windowsView').style.display = software ? 'none' : '';
+  document.getElementById('tabSoftware').classList.toggle('active', software);
+  document.getElementById('tabWindows').classList.toggle('active', !software);
+}
+document.getElementById('tabSoftware').addEventListener('click', () => setTab('software'));
+document.getElementById('tabWindows').addEventListener('click', () => setTab('windows'));
+loadData();
+</script></body></html>
