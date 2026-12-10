@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "status": "not_collected",
+  "products": [],
+  "windowsUpdates": [],
+  "windowsStatus": "not_collected",
+  "windowsStatusMessage": "Waiting for the first GitHub Actions collection run.",
+  "windowsSources": [],
+  "sources": {}
+}
